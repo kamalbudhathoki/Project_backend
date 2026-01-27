@@ -18,7 +18,7 @@ app.use(express.json());
 app.use(fileUpload({
     limits: {fileSize:50*1024*1024}
 }))
-app.use(express.static('uploads'));
+app.use('/uploads', express.static('uploads'));
 
 
 app.use("/api/auth", authRoutes);

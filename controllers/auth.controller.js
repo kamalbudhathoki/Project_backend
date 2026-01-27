@@ -9,13 +9,6 @@ export const register = async (req, res) => {
   try {
     const { username, password } = req.body;
 
-    // Validation
-    if (!username || !password) {
-      return res.status(400).json({
-        message: "Username and password are required",
-      });
-    }
-
     //  Hash password
     const hashed = await bcrypt.hash(password, 10);
 

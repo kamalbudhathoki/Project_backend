@@ -1,9 +1,6 @@
 import User from "../models/User.model.js";
 
-/**
- * GET /users/:id
- * Retrieve a specific user's profile
- */
+
 export const getUserProfile = async (req, res) => {
   try {
     const user = await User.findById(req.params.id).select("-password");
@@ -16,26 +13,44 @@ export const getUserProfile = async (req, res) => {
   }
 };
 
-/**
- * PUT /users/:id
- * Update user profile (owner only)
- */
+
 export const updateUserProfile = async (req, res) => {
   try {
     if (req.user.id !== req.params.id) {
       return res.status(403).json({ message: "Unauthorized access" });
     }
 
-    const { bio, profilePicture } = req.body;
+    const { bio } = req.body;
+    const updateData = { bio };
+
+    // Add profilePicture if image was uploaded
+    if (req.imagePath) {
+      updateData.profilePicture = req.imagePath;
+    }
 
     const updatedUser = await User.findByIdAndUpdate(
       req.params.id,
-      { bio, profilePicture },
+      updateData,
       { new: true }
     ).select("-password");
 
     res.json(updatedUser);
   } catch (error) {
     res.status(500).json({ message: "Server error" });
+  }
+};
+
+
+export const searchUsers = async (req, res) => {
+  try {
+    const { q } = req.query;
+
+    const users = await User.find({
+      username: { $regex: q, $options: "i" }
+    }).select("-password");
+
+    res.json(users);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
   }
 };
